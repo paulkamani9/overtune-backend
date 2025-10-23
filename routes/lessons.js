@@ -8,7 +8,6 @@ const router = express.Router();
 const {
   getAllLessons,
   updateLesson,
-  searchLessons,
 } = require("../controllers/lessonsController");
 
 // GET /lessons - Get all lessons
