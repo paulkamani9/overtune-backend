@@ -112,6 +112,7 @@ overtune-backend/
   location: String,
   price: Number,
   spaces: Number,
+  date: Date,           // Lesson scheduled date (Jan-Apr 2026)
   imageUrl: String,
   createdAt: Date,
   updatedAt: Date
