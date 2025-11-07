@@ -104,7 +104,6 @@ async function createOrder(req, res) {
 
     // Create order object
     const newOrder = {
-      userId: req.user ? req.user.userId : null, // Optional: from auth middleware
       customerName: name,
       customerPhone: phone,
       lessons: lessonDetails,
@@ -149,21 +148,17 @@ async function createOrder(req, res) {
 }
 
 /**
- * Get all orders for authenticated user
+ * Get all orders
  * GET /orders
  */
-async function getUserOrders(req, res) {
+async function getAllOrders(req, res) {
   try {
-    const userId = req.user.userId;
-
     const db = getDB();
     const ordersCollection = db.collection("orders");
 
-    // Fetch user's orders
+    // Fetch all orders
     const orders = await ordersCollection
-      .find({
-        userId: new ObjectId(userId),
-      })
+      .find({})
       .sort({ createdAt: -1 })
       .toArray();
 
@@ -183,5 +178,5 @@ async function getUserOrders(req, res) {
 
 module.exports = {
   createOrder,
-  getUserOrders,
+  getAllOrders,
 };

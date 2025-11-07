@@ -13,7 +13,6 @@ const logger = require("./middleware/logger");
 const staticFileHandler = require("./middleware/staticFiles");
 
 // Import routes
-const authRoutes = require("./routes/auth");
 const lessonsRoutes = require("./routes/lessons");
 const ordersRoutes = require("./routes/orders");
 const searchRoutes = require("./routes/search");
@@ -30,7 +29,6 @@ app.use(logger); // Log all requests
 app.use(staticFileHandler); // Serve static files
 
 // Routes
-app.use("/auth", authRoutes);
 app.use("/lessons", lessonsRoutes);
 app.use("/orders", ordersRoutes);
 app.use("/search", searchRoutes);
@@ -41,17 +39,13 @@ app.get("/", (req, res) => {
     message: "🎵 Welcome to OverTune API",
     version: "1.0.0",
     endpoints: {
-      auth: {
-        register: "POST /auth/register",
-        login: "POST /auth/login",
-      },
       lessons: {
         getAll: "GET /lessons",
         update: "PUT /lessons/:id",
       },
       orders: {
         create: "POST /orders",
-        getUserOrders: "GET /orders (requires auth)",
+        getAll: "GET /orders",
       },
       search: "GET /search?q=query",
     },

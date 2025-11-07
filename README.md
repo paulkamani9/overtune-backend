@@ -4,11 +4,10 @@ Backend API for OverTune Music Lessons Marketplace built with Node.js, Express, 
 
 ## 🎵 Features
 
-- **Authentication**: JWT-based user registration and login
 - **Lessons Management**: View and update music lessons
 - **Search**: Real-time search-as-you-type functionality
 - **Orders**: Create and manage lesson bookings
-- **Middleware**: Request logging, static file serving, authentication
+- **Middleware**: Request logging and static file serving
 - **Database**: MongoDB Atlas with native driver
 
 ## 🚀 Getting Started
@@ -54,17 +53,14 @@ overtune-backend/
 ├── config/
 │   └── db.js                 # Database configuration
 ├── controllers/
-│   ├── authController.js     # Authentication logic
 │   ├── lessonsController.js  # Lessons operations
 │   └── ordersController.js   # Orders management
 ├── middleware/
-│   ├── auth.js              # JWT authentication
 │   ├── logger.js            # Request logging
 │   └── staticFiles.js       # Static file serving
 ├── models/
 │   └── sampleData.js        # Sample lesson data
 ├── routes/
-│   ├── auth.js              # Auth routes
 │   ├── lessons.js           # Lessons routes
 │   ├── orders.js            # Orders routes
 │   └── search.js            # Search routes
@@ -81,11 +77,6 @@ overtune-backend/
 
 ## 🔌 API Endpoints
 
-### Authentication
-
-- `POST /auth/register` - Register new user
-- `POST /auth/login` - Login user
-
 ### Lessons
 
 - `GET /lessons` - Get all lessons
@@ -98,7 +89,7 @@ overtune-backend/
 ### Orders
 
 - `POST /orders` - Create new order
-- `GET /orders` - Get user orders (requires auth)
+- `GET /orders` - Get all orders
 
 ### Root
 
@@ -108,9 +99,7 @@ overtune-backend/
 
 1. Import the collection from `postman/OverTune.postman_collection.json`
 2. Update the `baseUrl` variable if needed
-3. Start with "Register User" to create an account
-4. The auth token will be automatically saved for protected routes
-5. Get lessons, search, and create orders
+3. Test available endpoints: get lessons, search, and create orders
 
 ## 📊 Database Collections
 
@@ -129,24 +118,10 @@ overtune-backend/
 }
 ```
 
-### users
-
-```javascript
-{
-  name: String,
-  email: String,
-  phone: String,
-  passwordHash: String,
-  createdAt: Date,
-  updatedAt: Date
-}
-```
-
 ### orders
 
 ```javascript
 {
-  userId: ObjectId,
   customerName: String,
   customerPhone: String,
   lessons: Array,
@@ -157,13 +132,6 @@ overtune-backend/
 }
 ```
 
-## 🔒 Security
-
-- Passwords are hashed using bcrypt (10 salt rounds)
-- JWT tokens expire after 7 days
-- Input validation on all endpoints
-- CORS enabled for cross-origin requests
-
 ## 🛠️ Development
 
 - `npm run dev` - Start server with nodemon (auto-restart)
@@ -172,9 +140,6 @@ overtune-backend/
 ## 📝 Notes
 
 - Remember to add your MongoDB connection string before starting
-- The `JWT_SECRET` is auto-generated in `.env`
 - Static images are served from `/public/images`
 - All timestamps are in ISO format
 - Search uses case-insensitive regex matching
-
-

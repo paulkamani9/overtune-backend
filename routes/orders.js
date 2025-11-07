@@ -7,14 +7,13 @@ const express = require("express");
 const router = express.Router();
 const {
   createOrder,
-  getUserOrders,
+  getAllOrders,
 } = require("../controllers/ordersController");
-const authMiddleware = require("../middleware/auth");
 
 // POST /orders - Create new order
 router.post("/", createOrder);
 
-// GET /orders - Get user's orders (protected route)
-router.get("/", authMiddleware, getUserOrders);
+// GET /orders - Get all orders
+router.get("/", getAllOrders);
 
 module.exports = router;
