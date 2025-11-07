@@ -66,6 +66,16 @@ async function seedDatabase() {
     sampleLessons.forEach((lesson, index) => {
       console.log(`${index + 1}. ${lesson.subject}`);
       console.log(`   Location: ${lesson.location}`);
+      console.log(
+        `   Date: ${lesson.date.toLocaleDateString("en-GB", {
+          weekday: "short",
+          year: "numeric",
+          month: "short",
+          day: "numeric",
+          hour: "2-digit",
+          minute: "2-digit",
+        })}`
+      );
       console.log(`   Price: £${lesson.price.toFixed(2)}`);
       console.log(`   Spaces: ${lesson.spaces}`);
       console.log("");
