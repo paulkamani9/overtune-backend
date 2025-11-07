@@ -11,11 +11,6 @@
       "type": "string"
     },
     {
-      "key": "authToken",
-      "value": "",
-      "type": "string"
-    },
-    {
       "key": "lessonId",
       "value": "",
       "type": "string"
@@ -32,50 +27,14 @@
           "host": ["{{baseUrl}}"],
           "path": [""]
         },
-        "description": "Get API information and available endpoints"
+        "description": "Get API information and available endpoints.\n\n**Response:**\n- Returns a JSON object with API metadata including version and all available endpoints\n- Useful for API discovery and testing connectivity\n\n**Status Codes:**\n- 200: Success - Returns API information"
       }
     },
     {
-      "name": "Auth",
+      "name": "Lessons",
       "item": [
         {
-          "name": "Register User",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "exec": [
-                  "if (pm.response.code === 201) {",
-                  "    const response = pm.response.json();",
-                  "    pm.collectionVariables.set('authToken', response.token);",
-                  "}"
-                ],
-                "type": "text/javascript"
-              }
-            }
-          ],
-          "request": {
-            "method": "POST",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"name\": \"John Doe\",\n  \"email\": \"john.doe@example.com\",\n  \"phone\": \"1234567890\",\n  \"password\": \"SecurePassword123\"\n}"
-            },
-            "url": {
-              "raw": "{{baseUrl}}/auth/register",
-              "host": ["{{baseUrl}}"],
-              "path": ["auth", "register"]
-            },
-            "description": "Register a new user account"
-          }
-        },
-        {
-          "name": "Login User",
+          "name": "Get All Lessons",
           "event": [
             {
               "listen": "test",
@@ -83,40 +42,16 @@
                 "exec": [
                   "if (pm.response.code === 200) {",
                   "    const response = pm.response.json();",
-                  "    pm.collectionVariables.set('authToken', response.token);",
+                  "    if (response.data && response.data.length > 0) {",
+                  "        pm.collectionVariables.set('lessonId', response.data[0]._id);",
+                  "        console.log('Saved first lesson ID:', response.data[0]._id);",
+                  "    }",
                   "}"
                 ],
                 "type": "text/javascript"
               }
             }
           ],
-          "request": {
-            "method": "POST",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"email\": \"john.doe@example.com\",\n  \"password\": \"SecurePassword123\"\n}"
-            },
-            "url": {
-              "raw": "{{baseUrl}}/auth/login",
-              "host": ["{{baseUrl}}"],
-              "path": ["auth", "login"]
-            },
-            "description": "Login with existing user credentials"
-          }
-        }
-      ]
-    },
-    {
-      "name": "Lessons",
-      "item": [
-        {
-          "name": "Get All Lessons",
           "request": {
             "method": "GET",
             "header": [],
@@ -125,7 +60,7 @@
               "host": ["{{baseUrl}}"],
               "path": ["lessons"]
             },
-            "description": "Retrieve all available music lessons"
+            "description": "Retrieve all available music lessons from the database.\n\n**Response:**\n- Returns an array of lesson objects, each containing:\n  - `_id`: Unique lesson identifier\n  - `subject`: Lesson subject/instrument (e.g., \"Piano Lessons\")\n  - `description`: Detailed description of the lesson\n  - `location`: Where the lesson takes place (e.g., \"Online\" or physical address)\n  - `price`: Price per lesson in dollars\n  - `spaces`: Number of available spots\n  - `imageUrl`: URL to the lesson image\n  - `createdAt`: Timestamp of when lesson was created\n  - `updatedAt`: Timestamp of last update\n\n**Status Codes:**\n- 200: Success - Returns array of lessons\n- 500: Server error\n\n**Note:** This request automatically saves the first lesson ID to the `lessonId` variable for use in other requests."
           }
         },
         {
@@ -147,7 +82,7 @@
               "host": ["{{baseUrl}}"],
               "path": ["lessons", "{{lessonId}}"]
             },
-            "description": "Update lesson details (e.g., spaces, price)"
+            "description": "Update specific fields of a lesson by its ID.\n\n**URL Parameters:**\n- `id`: MongoDB ObjectId of the lesson to update (use {{lessonId}} variable)\n\n**Request Body:**\n- All fields are optional - only include fields you want to update\n- `subject`: (String) Lesson subject/instrument name\n- `description`: (String) Lesson description\n- `location`: (String) Lesson location\n- `price`: (Number) Price per lesson\n- `spaces`: (Number) Available spots\n- `imageUrl`: (String) URL to lesson image\n\n**Example:**\n```json\n{\n  \"spaces\": 12,\n  \"price\": 48.00\n}\n```\n\n**Response:**\n- Returns the updated lesson object\n- Includes `updatedAt` timestamp reflecting the modification time\n\n**Status Codes:**\n- 200: Success - Lesson updated\n- 400: Bad request - Invalid lesson ID format or no fields provided\n- 404: Not found - Lesson with specified ID doesn't exist\n- 500: Server error\n\n**Validation:**\n- `price` must be a positive number\n- `spaces` must be a non-negative integer\n- At least one field must be provided for update"
           }
         }
       ]
@@ -167,11 +102,12 @@
               "query": [
                 {
                   "key": "q",
-                  "value": "piano"
+                  "value": "piano",
+                  "description": "Search query string"
                 }
               ]
             },
-            "description": "Search for lessons containing 'piano'"
+            "description": "Search for lessons containing 'piano' in subject, description, or location.\n\n**Query Parameters:**\n- `q`: (Required) Search query string (case-insensitive)\n\n**Search Behavior:**\n- Searches across multiple fields: subject, description, and location\n- Case-insensitive matching using regex\n- Partial matches are included\n\n**Response:**\n- Returns array of matching lesson objects\n- Same structure as Get All Lessons endpoint\n- Empty array if no matches found\n\n**Status Codes:**\n- 200: Success - Returns matching lessons\n- 400: Bad request - Missing query parameter\n- 500: Server error\n\n**Example Use Cases:**\n- Search by instrument: `?q=piano`, `?q=guitar`, `?q=drums`\n- Search by location: `?q=online`, `?q=london`, `?q=new york`\n- Search by keywords: `?q=beginner`, `?q=advanced`, `?q=kids`"
           }
         },
         {
@@ -186,11 +122,12 @@
               "query": [
                 {
                   "key": "q",
-                  "value": "online"
+                  "value": "online",
+                  "description": "Search for online lessons"
                 }
               ]
             },
-            "description": "Search for online lessons"
+            "description": "Find all lessons that are available online.\n\n**Query Parameters:**\n- `q=online`: Searches for lessons with 'online' in their location or description\n\n**Use Case:**\n- Filter lessons that can be taken remotely\n- Ideal for students who prefer virtual learning\n\n**Response:**\n- Returns all lessons matching 'online'\n- Typically includes lessons with location set to 'Online'"
           }
         },
         {
@@ -205,11 +142,32 @@
               "query": [
                 {
                   "key": "q",
-                  "value": "guitar"
+                  "value": "guitar",
+                  "description": "Search for guitar lessons"
                 }
               ]
             },
-            "description": "Search for guitar lessons"
+            "description": "Search for guitar lessons.\n\n**Query Parameters:**\n- `q=guitar`: Finds all lessons related to guitar\n\n**Expected Results:**\n- Lessons with 'Guitar' in the subject\n- May include acoustic, electric, bass guitar, etc.\n- Searches description field for guitar-related content"
+          }
+        },
+        {
+          "name": "Search Lessons - Empty Query",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/search?q=",
+              "host": ["{{baseUrl}}"],
+              "path": ["search"],
+              "query": [
+                {
+                  "key": "q",
+                  "value": "",
+                  "description": "Empty search query"
+                }
+              ]
+            },
+            "description": "Test search behavior with empty query string.\n\n**Expected Response:**\n- Should return all lessons (acts like Get All Lessons)\n- Useful for implementing search-as-you-type features\n\n**Status Code:**\n- 200: Returns all available lessons"
           }
         }
       ]
@@ -229,33 +187,27 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"name\": \"Jane Smith\",\n  \"phone\": \"9876543210\",\n  \"lessons\": [\n    {\n      \"id\": \"REPLACE_WITH_ACTUAL_LESSON_ID\",\n      \"quantity\": 2\n    }\n  ]\n}"
+              "raw": "{\n  \"name\": \"Jane Smith\",\n  \"phone\": \"9876543210\",\n  \"lessons\": [\n    {\n      \"id\": \"{{lessonId}}\",\n      \"quantity\": 2\n    }\n  ]\n}"
             },
             "url": {
               "raw": "{{baseUrl}}/orders",
               "host": ["{{baseUrl}}"],
               "path": ["orders"]
             },
-            "description": "Create a new order for lessons"
+            "description": "Create a new order for one or more lessons.\n\n**Request Body:**\n- `name`: (Required) Customer's full name\n  - Validation: Letters and spaces only\n  - Example: \"Jane Smith\"\n- `phone`: (Required) Customer's phone number\n  - Validation: Numbers only\n  - Example: \"9876543210\"\n- `lessons`: (Required) Array of lesson items to order\n  - Each item must contain:\n    - `id`: (String) Valid MongoDB ObjectId of the lesson\n    - `quantity`: (Number) Number of spaces to book (positive integer)\n\n**Example Request:**\n```json\n{\n  \"name\": \"Jane Smith\",\n  \"phone\": \"9876543210\",\n  \"lessons\": [\n    {\n      \"id\": \"60f7b3b3b3b3b3b3b3b3b3b3\",\n      \"quantity\": 2\n    },\n    {\n      \"id\": \"60f7b3b3b3b3b3b3b3b3b3b4\",\n      \"quantity\": 1\n    }\n  ]\n}\n```\n\n**Business Logic:**\n- Validates lesson availability before creating order\n- Automatically calculates total amount based on lesson prices and quantities\n- Reduces available spaces for each lesson ordered\n- Creates order with 'confirmed' status\n\n**Response:**\n- Returns the created order object including:\n  - `id`: Order ID\n  - `customerName`: Customer's name\n  - `customerPhone`: Customer's phone\n  - `lessons`: Array of ordered lessons with details\n  - `totalAmount`: Calculated total price\n  - `status`: Order status (always 'confirmed')\n  - `createdAt`: Order creation timestamp\n\n**Status Codes:**\n- 201: Success - Order created\n- 400: Bad request - Invalid data format, validation errors, or insufficient spaces\n- 404: Not found - Invalid lesson ID\n- 500: Server error\n\n**Validation Errors:**\n- Missing required fields\n- Invalid name format (must be letters only)\n- Invalid phone format (must be numbers only)\n- Invalid lesson ID format\n- Insufficient lesson spaces available\n- Empty lessons array\n\n**Note:** First run 'Get All Lessons' to populate the {{lessonId}} variable, or manually replace it with a valid lesson ID."
           }
         },
         {
-          "name": "Get User Orders (Auth Required)",
+          "name": "Get All Orders",
           "request": {
             "method": "GET",
-            "header": [
-              {
-                "key": "Authorization",
-                "value": "Bearer {{authToken}}",
-                "type": "text"
-              }
-            ],
+            "header": [],
             "url": {
               "raw": "{{baseUrl}}/orders",
               "host": ["{{baseUrl}}"],
               "path": ["orders"]
             },
-            "description": "Get all orders for the authenticated user"
+            "description": "Retrieve all orders from the database.\n\n**Response:**\n- Returns an array of all order objects\n- Each order contains:\n  - `_id`: Unique order identifier\n  - `customerName`: Name of the customer who placed the order\n  - `customerPhone`: Customer's contact phone number\n  - `lessons`: Array of lesson details included in the order\n    - `lessonId`: Reference to the lesson\n    - `subject`: Lesson subject/name\n    - `price`: Price per lesson at time of order\n    - `quantity`: Number of spaces booked\n  - `totalAmount`: Total cost of the order\n  - `status`: Order status (e.g., 'confirmed', 'pending', 'cancelled')\n  - `createdAt`: Timestamp when order was created\n  - `updatedAt`: Timestamp of last order update\n\n**Sorting:**\n- Orders are sorted by creation date (newest first)\n\n**Status Codes:**\n- 200: Success - Returns array of orders (may be empty)\n- 500: Server error\n\n**Use Cases:**\n- View all customer bookings\n- Track lesson popularity\n- Generate sales reports\n- Monitor order history\n\n**Example Response:**\n```json\n{\n  \"success\": true,\n  \"count\": 2,\n  \"data\": [\n    {\n      \"_id\": \"60f7b3b3b3b3b3b3b3b3b3b3\",\n      \"customerName\": \"Jane Smith\",\n      \"customerPhone\": \"9876543210\",\n      \"lessons\": [\n        {\n          \"lessonId\": \"60f7b3b3b3b3b3b3b3b3b3b5\",\n          \"subject\": \"Piano Lessons\",\n          \"price\": 45,\n          \"quantity\": 2\n        }\n      ],\n      \"totalAmount\": 90,\n      \"status\": \"confirmed\",\n      \"createdAt\": \"2025-11-07T10:30:00.000Z\",\n      \"updatedAt\": \"2025-11-07T10:30:00.000Z\"\n    }\n  ]\n}\n```"
           }
         }
       ]
