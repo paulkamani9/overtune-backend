@@ -1,7 +1,9 @@
 # Backend – Overtune (Node.js + Express + MongoDB)
 
-**Hosted URL:**  
-[http://overtune-env.eba-tx7disv7.us-east-1.elasticbeanstalk.com](http://overtune-env.eba-tx7disv7.us-east-1.elasticbeanstalk.com)
+**Hosted URLs:**
+
+- **Render:** [https://overtune-backend.onrender.com](https://overtune-backend.onrender.com)
+- **AWS Elastic Beanstalk:** [http://overtune-env.eba-tx7disv7.us-east-1.elasticbeanstalk.com](http://overtune-env.eba-tx7disv7.us-east-1.elasticbeanstalk.com)
 
 **GitHub Repository:**  
 [https://github.com/paulkamani9/overtune-backend](https://github.com/paulkamani9/overtune-backend)
@@ -28,6 +30,7 @@ The backend is built using **Node.js** and **Express.js**, connects to **MongoDB
 - **Express.js 4** – Web application framework
 - **MongoDB Atlas** – Cloud-hosted NoSQL database (Native Driver)
 - **AWS Elastic Beanstalk** – Platform-as-a-Service (PaaS) hosting solution
+- **Render** – Cloud application hosting platform
 
 ---
 
@@ -47,6 +50,15 @@ The application requires the following environment variables to be configured:
 3. Scroll to **Environment properties**
 4. Add `MONGODB_URI` with your MongoDB Atlas connection string
 5. The `PORT` variable is automatically set by Elastic Beanstalk
+
+### Setting Environment Variables in Render
+
+1. Navigate to your Render dashboard
+2. Select your web service
+3. Go to **Environment** tab
+4. Add the following environment variables:
+   - `MONGODB_URI` → Your MongoDB Atlas connection string
+   - `PORT` is automatically set by Render (default: `10000`)
 
 ---
 
@@ -136,6 +148,17 @@ GET /search?q=math
 
 ## 📦 Deployment Notes
 
+### Render Configuration
+
+- **Service Type:** Web Service
+- **Environment:** Node.js
+- **Build Command:** `npm install`
+- **Start Command:** `node server.js`
+- **Port Binding:** Application listens on `process.env.PORT` (automatically set by Render)
+- **Host Binding:** Set to `0.0.0.0` for cloud platform compatibility
+- **Auto-Deploy:** Enabled for automatic deployments from GitHub
+- **MongoDB Atlas:** Database secured using SRV connection URI with IP whitelisting (0.0.0.0/0)
+
 ### AWS Elastic Beanstalk Configuration
 
 - **Environment Type:** Single Instance (Free Tier eligible)
@@ -144,7 +167,30 @@ GET /search?q=math
 - **Host Binding:** Set to `0.0.0.0` for Elastic Beanstalk compatibility
 - **MongoDB Atlas:** Database secured using SRV connection URI with IP whitelisting (0.0.0.0/0 for AWS)
 
-### Deployment Process
+### Render Deployment Process
+
+1. **Connect GitHub Repository:**
+
+   - Sign in to [Render](https://render.com)
+   - Click "New +" → "Web Service"
+   - Connect your GitHub repository
+
+2. **Configure Service:**
+
+   - **Name:** overtune-backend
+   - **Environment:** Node
+   - **Build Command:** `npm install`
+   - **Start Command:** `node server.js`
+
+3. **Set Environment Variables:**
+
+   - Add `MONGODB_URI` in the Environment tab
+
+4. **Deploy:**
+   - Click "Create Web Service"
+   - Render automatically deploys on every push to main branch
+
+### AWS Elastic Beanstalk Deployment Process
 
 1. **Initialize Elastic Beanstalk:**
 
@@ -187,6 +233,14 @@ GET /search?q=math
 
 2. **Test GET /lessons:**
 
+   **Render:**
+
+   ```
+   GET https://overtune-backend.onrender.com/lessons
+   ```
+
+   **AWS Elastic Beanstalk:**
+
    ```
    GET http://overtune-env.eba-tx7disv7.us-east-1.elasticbeanstalk.com/lessons
    ```
@@ -196,8 +250,10 @@ GET /search?q=math
 
 3. **Test POST /orders:**
 
+   **Render:**
+
    ```
-   POST http://overtune-env.eba-tx7disv7.us-east-1.elasticbeanstalk.com/orders
+   POST https://overtune-backend.onrender.com/orders
    Content-Type: application/json
 
    {
@@ -213,8 +269,10 @@ GET /search?q=math
 
 4. **Test PUT /lessons/:id:**
 
+   **Render:**
+
    ```
-   PUT http://overtune-env.eba-tx7disv7.us-east-1.elasticbeanstalk.com/lessons/<lesson-id>
+   PUT https://overtune-backend.onrender.com/lessons/<lesson-id>
    Content-Type: application/json
 
    {
@@ -228,11 +286,14 @@ GET /search?q=math
 ### Using cURL
 
 ```bash
-# Get all lessons
+# Get all lessons (Render)
+curl https://overtune-backend.onrender.com/lessons
+
+# Get all lessons (AWS)
 curl http://overtune-env.eba-tx7disv7.us-east-1.elasticbeanstalk.com/lessons
 
-# Create an order
-curl -X POST http://overtune-env.eba-tx7disv7.us-east-1.elasticbeanstalk.com/orders \
+# Create an order (Render)
+curl -X POST https://overtune-backend.onrender.com/orders \
   -H "Content-Type: application/json" \
   -d '{"name":"Test User","phone":"1234567890","lessonIDs":["<lesson-id>"],"spaces":1}'
 ```
